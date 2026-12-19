@@ -36,7 +36,7 @@ const logger = {
 
 function hostOk() {
   var m = document.getElementById("msgs") || document.getElementById("msg");
-  if (m) m.innerHTML = "GoldHEN v2.4b18.14 Loaded ...";
+  if (m) m.innerHTML = "GoldHEN v2.4b19 Loaded ...";
 }
 function hostFail() {
   var m = document.getElementById("msgs") || document.getElementById("msg");

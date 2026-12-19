@@ -155,7 +155,7 @@ async function post_jailbreak() {
 }
 
 async function load_bin() {
-  const bin_u8 = await load_file('goldhen_2.4b18.14.bin');
+  const bin_u8 = await load_file('goldhen_2.4b19.bin');
 
   const size = bin_u8.length.alignUp(PAGE_SIZE);
   const prot = PROT_READ | PROT_WRITE | PROT_EXEC;

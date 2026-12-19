@@ -1,9 +1,9 @@
 CACHE MANIFEST 
 
 CACHE:
-../style.css
-../waves.svg
-goldhen_2.4b18.14.bin
+GoldHEN.svg
+style.css
+goldhen_2.4b19.bin
 index.html
 wobkot\kernel.js
 wobkot\main.js
