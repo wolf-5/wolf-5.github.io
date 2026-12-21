@@ -1883,8 +1883,8 @@ function hostFail() {
 kexploit().then(() => {
     setTimeout(() => {
         try {
-            runPayload("./goldhen_2.4b19.bin");
-            msgs.innerHTML = "GoldHEN v2.4b19 Loaded ...";
+            runPayload("./goldhen_2.4b19.2.bin");
+            msgs.innerHTML = "GoldHEN v2.4b19.2 Loaded ...";
         } catch (e) {
             hostFail();
         }
