@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Afterglow-Afunix · PS4 14.04</title>
-    <script>
+    <title>Afterglow-AfUnix | PS4 14.04 GoldHEN</title>
+	<script>
       if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
     </script>
     <style>
@@ -55,7 +55,7 @@
         animation: drawCheck 0.35s ease 0.3s forwards;
       }
       #success-label {
-        font-size: 22px;
+        font-size: 25px;
         font-weight: bold;
         letter-spacing: .15em;
         text-transform: uppercase;
@@ -94,8 +94,26 @@
       body.log   #msg,
       body.log   #success { display: none; }
       body.log   #wrap    { padding: 24px; }
-      body.log   #state   { display: block; font-size: 16px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; }
+      body.log   #state   { display: block; font-size: 20px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; }
       body.log   #out     { display: block; white-space: pre-wrap; font: 12px/1.5 "Courier New", Courier, monospace; background: #050505; border: 0; padding: 14px; height: calc(100vh - 110px); overflow: auto; }
+
+      /* Keep the success indicator visible without covering the log output. */
+      body.log.done #success {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+        padding: 10px 24px;
+      }
+      body.log.done #success-check { width: 32px; height: 32px; }
+      body.log.done #success-check svg { width: 18px; height: 18px; }
+      body.log.done #success-label { font-size: 14px; }
+      body.log.done #out { height: calc(100vh - 170px); }
+      body.log #state { text-align: center;}
 
       .ok   { color: #0f0; }
       .bad  { color: #f44; }
@@ -104,7 +122,7 @@
     </style>
   </head>
   <body>
-      <div id="brand">Afterglow-Afunix <span style="color:#666;margin-left:12px">PS4 · 14.04</span></div>
+    <div id="brand">Afterglow-AfUnix | PS4 14.04 GoldHEN</div>
 
     <div id="spin"></div>
     <div id="msg">Restart your console</div>
@@ -120,52 +138,75 @@
 
     <div id="wrap"><div id="state"></div><div id="out"></div></div>
 
-    <script type="module">
-      /*
-       * Afterglow-Afunix PS4 14.04
-       * All runtime settings are embedded here. No query-string/hash parsing.
-       * GoldHEN is the fixed payload and is loaded from ./payload.bin.
-       */
-      window.__gr1404Config = Object.freeze({
-        firmware: "14.04",
-        h1: "0",
-        repl: "1",
-        verbose: "1",
-        slots: "5000000",
-        primattempts: "3",
-        strict: "1",
-        probes: "16",
-        payload: "goldhen",
-        patch: "1",
-        log: "0",
-        telemetry: "0"
-      });
-      window.selectedPayload = "goldhen";
+    <script>
+      (function () {
+        var msg = document.getElementById("msg");
+        var spin = document.getElementById("spin");
+        function fail(text) {
+          if (spin) spin.style.display = "none";
+          if (msg) { msg.textContent = text; msg.style.display = "block"; }
+        }
+		// Single source of truth for the PS4 14.04 host configuration.
+        // Exploit, kernel, offsets, and Pro DMEM detection code remain untouched.
+        window.__gr1404Config = Object.freeze({
+          firmware: "14.04",
+          h1: "0",
+          repl: "1",
+          verbose: "0",
+          slots: "5000000",
+          primattempts: "3",
+          strict: "1",
+          probes: "16",
+          payload: "goldhen",
+          payloadUrl: "payload.bin",
+          patch: "1",
+          log: "1",
+          telemetry: "0"
+        });
+        window.selectedPayload = "goldhen";
+		
+        var ua = navigator.userAgent || "";
+        var match = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(ua);
+        var fw = null;
+        if (match) {
+          var minor = parseInt(match[2], 16).toString(16).padStart(2, "0");
+          fw = match[1] + "." + minor;
+        }
+        if (fw !== window.__gr1404Config.firmware) {
+          fail("ONLY PLAYSTATION 4 FIRMWARE 14.04 IS SUPPORTED");
+          return;
+        }
 
-      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
-      var detectedFirmware = null;
-      if (fwMatch) {
-        var fwMinor = parseInt(fwMatch[2], 16).toString(16);
-        if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
-        detectedFirmware = fwMatch[1] + "." + fwMinor;
-      }
+        // Pass the configured host values to the existing 14.04 code.
+        // Keep the existing Pro DMEM entry flag separate from the user config.
+        var cfg = window.__gr1404Config;
+        var params = new URLSearchParams();
+        [
+          "h1", "repl", "verbose", "slots", "primattempts",
+          "strict", "probes", "payload", "patch", "log", "telemetry"
+        ].forEach(function (key) {
+          params.set(key, cfg[key]);
+        });
+        params.set("pro_dmem_manual", "1");
 
-      function loaderError() {
-        document.body.className = "fail";
-        var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
-        document.getElementById("msg").textContent = m;
-      }
+        var query = params.toString();
+        window.__gr1404Query = query;
+        try {
+          history.replaceState(null, "", location.pathname + "?" + query);
+        } catch (e) {}
+        window.__cleanBar = function () {
+          try { history.replaceState(null, "", location.pathname); } catch (e) {}
+        };
 
-      if (detectedFirmware !== "14.04") {
-        document.body.className = "fail";
-        document.getElementById("msg").textContent =
-          "This host is configured for PS4 firmware 14.04 only.";
-      } else {
-        document.getElementById("state").textContent = "Afterglow-Afunix · PS4 14.04 · GoldHEN";
-        import("./js/jb.js").catch(loaderError);
-      }
+        window.loaderError = function () {
+          fail("LOADER ERROR: js/jb.js COULD NOT BE LOADED");
+        };
+        var module = document.createElement("script");
+        module.type = "module";
+        module.src = "./js/jb.js";
+        module.onerror = window.loaderError;
+        document.body.appendChild(module);
+      })();
     </script>
-
-
   </body>
 </html>
